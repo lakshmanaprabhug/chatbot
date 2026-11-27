@@ -1,8 +1,28 @@
 import json
 import csv
 import os
-from dotenv import load_dotenv
+from pathlib import Path
 
+
+BASE_DIR = Path(__file__).resolve().parent
+HISTORY_FILE = BASE_DIR / "chat_history.json"
+STUDENT_FILE = BASE_DIR / "student.csv"
+ENV_FILE = BASE_DIR / ".env"
+
+
+def load_dotenv():
+    if not ENV_FILE.exists():
+        return
+
+    with open(ENV_FILE, "r", encoding="utf-8") as file:
+        for raw_line in file:
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+
+            key, separator, value = line.partition("=")
+            if separator:
+                os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
 
 
 class ChatBot:
@@ -51,14 +71,14 @@ class ChatBot:
     
     def save_history(self):
 
-        with open("chat_history.json", "w") as file:
+        with open(HISTORY_FILE, "w", encoding="utf-8") as file:
             json.dump(self.history, file, indent=4)
 
     
     def load_history(self):
 
         try:
-            with open("chat_history.json", "r") as file:
+            with open(HISTORY_FILE, "r", encoding="utf-8") as file:
                 self.history = json.load(file)
 
         except FileNotFoundError:
@@ -85,7 +105,7 @@ def student_summary():
 
     try:
 
-        with open("students.csv", "r") as file:
+        with open(STUDENT_FILE, "r", encoding="utf-8", newline="") as file:
 
             reader = csv.DictReader(file)
 
@@ -110,7 +130,7 @@ def student_summary():
             print("No student records found.")
 
     except FileNotFoundError:
-        print("students.csv file not found.")
+        print("student.csv file not found.")
 
     except (ValueError, KeyError):
         print("Invalid student CSV data.")

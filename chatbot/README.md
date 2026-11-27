@@ -18,7 +18,6 @@ A simple rule-based chatbot developed using Python.
 - Python
 - JSON
 - CSV
-- Python-dotenv
 - Git and GitHub
 
 ## Project Structure
